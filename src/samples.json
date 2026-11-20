@@ -1,0 +1,200 @@
+{
+  "payiz": {
+    "result": {
+      "text": "Payız gəldi. Ağacların yarpaqları saralır və yerə tökülür. Havalar sərinləşir, tez-tez yağış yağır. Köçəri quşlar isti ölkələrə uçur. Bağlarda alma, armud və heyva yetişir. Uşaqlar sevinclə məktəbə gedir.",
+      "summary": "Payız gələndə yarpaqlar saralıb yerə tökülür və havalar sərinləşir. Quşlar isti ölkələrə uçur, bağlarda meyvələr yetişir. Uşaqlar isə sevinclə məktəbə gedirlər.",
+      "glossary": [
+        {
+          "word": "köçəri",
+          "meaning": "başqa yerə uçub gedən",
+          "example": "Köçəri quşlar isti ölkələrə uçur."
+        },
+        {
+          "word": "sərinləşir",
+          "meaning": "bir az soyumağa başlayır",
+          "example": "Payızda havalar sərinləşir."
+        },
+        {
+          "word": "yetişir",
+          "meaning": "dəriləcək qədər olub hazır olur",
+          "example": "Bağda almalar yetişir."
+        }
+      ],
+      "questions": [
+        {
+          "q": "Payızda ağacların yarpaqları nə edir?",
+          "options": [
+            "Yaşıl qalır",
+            "Saralır və yerə tökülür",
+            "Çiçək açır",
+            "Böyüyür"
+          ],
+          "answer": 1,
+          "why": "Mətndə yazılıb ki, yarpaqlar saralır və yerə tökülür.",
+          "evidence": "Ağacların yarpaqları saralır və yerə tökülür."
+        },
+        {
+          "q": "Köçəri quşlar hara uçur?",
+          "options": [
+            "İsti ölkələrə",
+            "Evlərə",
+            "Dağlara",
+            "Dənizə"
+          ],
+          "answer": 0,
+          "why": "Mətndə köçəri quşların isti ölkələrə uçduğu qeyd olunur.",
+          "evidence": "Köçəri quşlar isti ölkələrə uçur."
+        },
+        {
+          "q": "Bağlarda hansı meyvələr yetişir?",
+          "options": [
+            "Banan və portağal",
+            "Alma, armud və heyva",
+            "Çiyələk və gilas",
+            "Şaftalı və gavalın"
+          ],
+          "answer": 1,
+          "why": "Mətndə bağlarda alma, armud və heyvanın yetişdiyi yazılıb.",
+          "evidence": "Bağlarda alma, armud və heyva yetişir."
+        }
+      ]
+    },
+    "report": {
+      "droppedWords": [],
+      "droppedQuestions": []
+    },
+    "model": "gemini-3.5-flash-lite"
+  },
+  "su-dovrani": {
+    "result": {
+      "text": "Su dövranı təbiətdə suyun daim hərəkət etməsidir. Günəş dənizlərin və çayların suyunu qızdırır, su buxarlanır və havaya qalxır. Yuxarıda buxar soyuyur, kondensasiya olunur və buludlar əmələ gəlir. Buludlar ağırlaşanda yağış və ya qar yağır. Yağış suyu yenidən çaylara, göllərə və yeraltı sulara qayıdır.",
+      "summary": "Su təbiətdə daim hərəkət edir və buna su dövranı deyilir. Günəş suyu qızdırıb göydə bulud yaradır, sonra isə həmin su yağış və ya qar kimi yerə qayıdır.",
+      "glossary": [
+        {
+          "word": "buxarlanır",
+          "meaning": "Suyun istidən havaya qaz şəklində qalxması.",
+          "example": "Günəş gölməçədəki suyu qızdırır və su buxarlanır."
+        },
+        {
+          "word": "kondensasiya",
+          "meaning": "Suyun buxarının yenidən soyuyaraq su damcılarına çevrilməsi.",
+          "example": "Soyuq şüşəyə toxunan su buxarı kondensasiya olur."
+        },
+        {
+          "word": "yeraltı",
+          "meaning": "Yerin altındakı su mənbələri.",
+          "example": "Quyunun suyu yeraltı sulardan əmələ gəlir."
+        }
+      ],
+      "questions": [
+        {
+          "q": "Suyun təbiətdə daim hərəkət etməsi necə adlanır?",
+          "options": [
+            "Su dövranı",
+            "Yağış yağması",
+            "Buludların köçü",
+            "Günəş istisi"
+          ],
+          "answer": 0,
+          "why": "Mətndə deyilir ki, suyun təbiətdə daim hərəkət etməsi su dövranıdır.",
+          "evidence": "Su dövranı təbiətdə suyun daim hərəkət etməsidir."
+        },
+        {
+          "q": "Günəş nəyi qızdırır?",
+          "options": [
+            "Dağları və meşələri",
+            "Dənizlərin və çayların suyunu",
+            "Yalnız evlərin damını",
+            "Yalnız qarları"
+          ],
+          "answer": 1,
+          "why": "Mətnə görə, Günəş dənizlərin və çayların suyunu qızdırır.",
+          "evidence": "Günəş dənizlərin və çayların suyunu qızdırır, su buxarlanır və havaya qalxır."
+        },
+        {
+          "q": "Buludlar ağırlaşanda nə baş verir?",
+          "options": [
+            "Günəş çıxır",
+            "Külək əsir",
+            "Yağış və ya qar yağır",
+            "Buxar yoxa çıxır"
+          ],
+          "answer": 2,
+          "why": "Mətndə göstərilir ki, buludlar ağırlaşanda yağış və ya qar yağır.",
+          "evidence": "Buludlar ağırlaşanda yağış və ya qar yağır."
+        }
+      ]
+    },
+    "report": {
+      "droppedWords": [],
+      "droppedQuestions": []
+    },
+    "model": "gemini-3.5-flash-lite"
+  },
+  "fotosintez": {
+    "result": {
+      "text": "Yaşıl bitkilər öz qidasını özləri hazırlayır. Bu proses fotosintez adlanır. Bitkinin yarpaqlarında xlorofil adlı yaşıl maddə var. Xlorofil günəş işığını udur. Bitki kökləri ilə torpaqdan su, yarpaqlardakı kiçik dəliklərlə isə havadan karbon qazı alır. Günəş işığının enerjisi ilə su və karbon qazından şəkər əmələ gəlir. Bu zaman havaya oksigen buraxılır. Biz nəfəs alanda həmin oksigendən istifadə edirik.",
+      "summary": "Yaşıl bitkilər günəş işığı, su və karbon qazından istifadə edərək öz qidalarını hazırlayırlar. Bu zaman havaya bizim nəfəs aldığımız oksigen buraxılır.",
+      "glossary": [
+        {
+          "word": "fotosintez",
+          "meaning": "Bitkilərin günəş işığı, su və karbon qazından öz qidalarını hazırladığı proses.",
+          "example": "Müəllimimiz dərsdə fotosintez prosesinin necə baş verdiyini izah etdi."
+        },
+        {
+          "word": "xlorofil",
+          "meaning": "Bitkilərin yarpaqlarına yaşıl rəng verən və günəş işığını udan maddə.",
+          "example": "Yarpaqların yaşıl olmasının səbəbi onların içindəki xlorofildir."
+        },
+        {
+          "word": "oksigen",
+          "meaning": "Canlıların nəfəs alması üçün vacib olan və dadsız, qoxusuz qaz.",
+          "example": "Meşəyə gedəndə təmiz oksigenlə nəfəs alırıq."
+        }
+      ],
+      "questions": [
+        {
+          "q": "Bitkilər öz qidalarını hazırlamaq üçün torpaqdan nə alırlar?",
+          "options": [
+            "Su",
+            "Karbon qazı",
+            "Oksigen",
+            "Şəkər"
+          ],
+          "answer": 0,
+          "why": "Mətndə qeyd olunur ki, bitki kökləri ilə torpaqdan su alır.",
+          "evidence": "Bitki kökləri ilə torpaqdan su, yarpaqlardakı kiçik dəliklərlə isə havadan karbon qazı alır."
+        },
+        {
+          "q": "Bitkinin yarpaqlarındakı yaşıl maddə necə adlanır?",
+          "options": [
+            "Fotosintez",
+            "Xlorofil",
+            "Oksigen",
+            "Karbon qazı"
+          ],
+          "answer": 1,
+          "why": "Mətndə bitkinin yarpaqlarında xlorofil adlı yaşıl maddənin olduğu yazılıb.",
+          "evidence": "Bitkinin yarpaqlarında xlorofil adlı yaşıl maddə var."
+        },
+        {
+          "q": "Fotosintez zamanı havaya hansı qaz buraxılır?",
+          "options": [
+            "Karbon qazı",
+            "Azot",
+            "Oksigen",
+            "Hidrogen"
+          ],
+          "answer": 2,
+          "why": "Mətnə əsasən, bu zaman havaya oksigen buraxılır və biz onunla nəfəs alırıq.",
+          "evidence": "Bu zaman havaya oksigen buraxılır."
+        }
+      ]
+    },
+    "report": {
+      "droppedWords": [],
+      "droppedQuestions": []
+    },
+    "model": "gemini-3.5-flash-lite"
+  }
+}
