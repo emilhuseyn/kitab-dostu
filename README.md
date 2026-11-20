@@ -44,8 +44,10 @@ note to compare them.
   categories). A page without readable text, or a blocked answer, gets a friendly message instead.
 - **Honest about mistakes.** Examples are labelled "Misal" (written by the AI) and every screen says the helper can
   be wrong and to ask a teacher or parent.
-- **Read-aloud stays on the device**: it uses the browser's own Azerbaijani voice when there is one (Microsoft Edge
-  has them); no audio is sent anywhere.
+- **Read-aloud everywhere.** Microsoft Edge has an Azerbaijani voice, so the text never leaves the device there.
+  Other browsers (Chrome, most phones) have none: the sample pages play pre-made clips, and live pages ask Gemini
+  speech (`gemini-3.8-flash-tts`, falling back to `gemini-3.1-flash-tts-preview`). The free speech quota is 10
+  requests a day per model, so live read-aloud can run out; the app then says so.
 - **Fair use of a free quota.** Per-visitor and daily limits on the API, a size limit on photos, and three sample
   pages with precomputed results, so the demo keeps working when the quota is gone.
 

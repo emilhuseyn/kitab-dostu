@@ -132,3 +132,47 @@ describe("handleExplain", () => {
     expect((await handleExplain("POST", "ip2", "not json", { GEMINI_API_KEY: "k" })).status).toBe(400);
   });
 });
+
+import { speak, SpeakError, wavFromPcm } from "../src/server/speak.js";
+import { handleSpeak, textKey } from "../src/server/handler.js";
+
+function audioReply(b64: string, status = 200): Response {
+  return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "audio/wav", data: b64 } }] } }] }), { status });
+}
+const WAV_B64 = wavFromPcm(Buffer.alloc(480), 24_000).toString("base64");
+
+describe("speak", () => {
+  it("sends only the text, and falls back to the second model when the first is out of quota", async () => {
+    const f = fakeFetch(new Response("{}", { status: 429 }), audioReply(WAV_B64));
+    const r = await speak("  Su dövranı.  ", "k", f);
+    expect(r.mimeType).toBe("audio/wav");
+    expect(f.calls).toHaveLength(2);
+    expect((f.calls[0] as { contents: { parts: { text: string }[] }[] }).contents[0].parts[0].text).toBe("Su dövranı.");
+  });
+
+  it("wraps raw PCM in a WAV header", async () => {
+    const r = await speak("Salam", "k", fakeFetch(audioReply(Buffer.alloc(100).toString("base64"))));
+    expect(Buffer.from(r.data, "base64").subarray(0, 4).toString("ascii")).toBe("RIFF");
+  });
+
+  it("refuses empty or long text and reports an exhausted quota", async () => {
+    await expect(speak(" ", "k", fakeFetch())).rejects.toMatchObject({ status: 400 });
+    await expect(speak("a".repeat(701), "k", fakeFetch())).rejects.toMatchObject({ status: 413 });
+    await expect(speak("Salam", "k", fakeFetch(new Response("{}", { status: 429 }), new Response("{}", { status: 429 })))).rejects.toBeInstanceOf(SpeakError);
+  });
+});
+
+describe("handleSpeak", () => {
+  it("serves a repeated text from the cache without a second model call", async () => {
+    const f = fakeFetch(audioReply(WAV_B64));
+    const body = JSON.stringify({ text: "Bu mətn yalnız keş testi üçündür." });
+    expect((await handleSpeak("POST", "t1", body, { GEMINI_API_KEY: "k" }, f)).status).toBe(200);
+    expect((await handleSpeak("POST", "t1", body, { GEMINI_API_KEY: "k" }, f)).status).toBe(200);
+    expect(f.calls).toHaveLength(1);
+  });
+
+  it("hashes text the same way as the browser (SHA-1 of the trimmed UTF-8 text)", () => {
+    expect(textKey("  ə  ")).toBe(textKey("ə"));
+    expect(textKey("ə")).toMatch(/^[0-9a-f]{40}$/);
+  });
+});

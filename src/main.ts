@@ -1,7 +1,7 @@
 import "./style.css";
 import { markWords, type Explanation, type Grade, type GroundingReport } from "./grounding.ts";
 import { Notebook } from "./notebook.ts";
-import { canSpeakAz, shrinkPhoto, speak, stopSpeaking } from "./media.ts";
+import { shrinkPhoto, speak, stopSpeaking } from "./media.ts";
 import { SAMPLES } from "./samples.ts";
 import precomputed from "./samples.json";
 
@@ -46,10 +46,19 @@ function speakButton(text: string, label = "Səsləndir"): HTMLElement {
     "button",
     {
       class: "icon",
-      title: canSpeakAz() ? label : "Bu brauzerdə Azərbaycan səsi yoxdur (Microsoft Edge-də var)",
+      title: label,
       "aria-label": label,
-      onclick: (e: Event) => {
-        if (!speak(text)) (e.currentTarget as HTMLElement).classList.add("muted");
+      onclick: async (e: Event) => {
+        const btn = e.currentTarget as HTMLButtonElement;
+        btn.classList.add("busy");
+        btn.disabled = true;
+        const how = await speak(text);
+        btn.classList.remove("busy");
+        btn.disabled = false;
+        if (how === "failed") {
+          btn.classList.add("muted");
+          btn.title = "Səs indi alınmadı. Bir az sonra yenə yoxla.";
+        }
       },
     },
     "🔊",
@@ -195,6 +204,7 @@ function home(): HTMLElement {
 function privacyNote(): HTMLElement {
   return h("p", { class: "privacy" },
     "🔒 Şəkil və mətn yalnız izah üçün göndərilir, saxlanılmır. Söz dəftəri yalnız bu cihazdadır. ",
+    "Səsləndirmə: Edge-də cihazın öz səsi; başqa brauzerlərdə mətn Gemini-yə göndərilib səsə çevrilir, saxlanılmır. ",
     "Kitab Dostu süni intellektdir və səhv edə bilər: şübhəli bir şey görsən müəlliminə və ya valideyninə soruş.",
   );
 }

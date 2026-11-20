@@ -62,6 +62,8 @@ textarea:focus { border-color: var(--sun); outline: none; }
 .ghost.done { color: var(--leaf); border-color: var(--leaf-soft); background: var(--leaf-soft); }
 .icon { width: 40px; height: 40px; border-radius: 12px; background: var(--sun-soft); font-size: 1.1rem; flex: none; }
 .icon.muted { opacity: 0.45; }
+.icon.busy { animation: pulse 0.9s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(0.88); opacity: 0.6; } }
 
 .samples .sample-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .sample { text-align: left; padding: 16px; border-radius: 16px; background: var(--card); border: 2px dashed var(--line); display: flex; flex-direction: column; gap: 4px; }
