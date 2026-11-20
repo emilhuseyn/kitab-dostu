@@ -1,6 +1,6 @@
 /// <reference types="vitest" />
 import { defineConfig, loadEnv, type Plugin } from "vite";
-import { handleExplain } from "./src/server/handler.ts";
+import { handleExplain } from "./src/server/handler.js";
 
 // In development the same handler as the Vercel function answers /api/explain, with the key from .env.
 function devApi(env: Record<string, string>): Plugin {

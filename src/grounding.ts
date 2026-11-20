@@ -26,6 +26,7 @@ export interface Explanation {
 export interface GroundingReport {
   droppedWords: string[];
   droppedQuestions: string[];
+  reviewSkipped?: boolean; // the second check ran out of time; cards are shown as the first pass wrote them
 }
 
 export const MAX_WORDS = 6;

@@ -20,7 +20,8 @@ Azerbaijani, but they also invent facts with confidence, and a child cannot tell
 ## How it works
 
 1. The browser shrinks the photo to 1600 px (JPEG) and sends it, with the grade band, to one serverless function.
-2. The function asks Gemini (`gemini-3.5-flash-lite`, structured JSON output) to transcribe the page and to write
+2. The function asks Gemini (`gemini-3.5-flash-lite`, falling back to `gemini-3.1-flash-lite` when it is busy;
+   structured JSON output) to transcribe the page and to write
    the explanation, the word cards and three questions for that age, each question with the sentence from the page
    that answers it.
 3. **Grounding check (code, not a prompt).** Every word card must name a word that occurs on the page, matched
@@ -49,6 +50,8 @@ note to compare them.
   pages with precomputed results, so the demo keeps working when the quota is gone.
 
 ## Try it
+
+Live: https://kitab-dostu.vercel.app
 
 The home page has three sample pages (precomputed, open instantly) and a sample photo ("Ay") that runs the live
 photo path.

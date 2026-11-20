@@ -1,8 +1,8 @@
 // Builds src/samples.json: grounded results for the sample pages, so the demo works without any API call.
 // Run: npm run precompute (reads GEMINI_API_KEY from .env, never prints it).
 import { readFileSync, writeFileSync } from "node:fs";
-import { explain } from "../src/server/explain.ts";
-import { SAMPLES } from "../src/samples.ts";
+import { explain } from "../src/server/explain.js";
+import { SAMPLES } from "../src/samples.js";
 
 const env = Object.fromEntries(
   readFileSync(".env", "utf8")

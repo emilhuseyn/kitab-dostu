@@ -84,6 +84,19 @@ describe("explain", () => {
     await expect(explain({ grade: "3-4", text: TEXT }, "k", "m", fakeFetch(new Response("{}", { status: 429 })))).rejects.toMatchObject({ status: 429 });
   });
 
+  it("hands a busy model over to the fallback, but not a bad request", async () => {
+    const busy = new Response(JSON.stringify({ error: { status: "UNAVAILABLE", message: "high demand" } }), { status: 503 });
+    const f = fakeFetch(busy, geminiReply(MODEL_OUT), geminiReply({ items: [] }));
+    const r = await explain({ grade: "3-4", text: TEXT }, "k", "gemini-3.5-flash-lite", f);
+    expect(r.model).toBe("gemini-3.1-flash-lite");
+    expect(f.calls).toHaveLength(3);
+
+    const bad = new Response(JSON.stringify({ error: { status: "INVALID_ARGUMENT" } }), { status: 400 });
+    const g = fakeFetch(bad);
+    await expect(explain({ grade: "3-4", text: TEXT }, "k", "gemini-3.5-flash-lite", g)).rejects.toMatchObject({ status: 502, code: "400 INVALID_ARGUMENT" });
+    expect(g.calls).toHaveLength(1);
+  });
+
   it("sends the strictest safety settings", async () => {
     const f = fakeFetch(geminiReply(MODEL_OUT), geminiReply({ items: [] }));
     await explain({ grade: "3-4", text: TEXT }, "k", "m", f);

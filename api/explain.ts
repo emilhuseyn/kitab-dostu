@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { handleExplain } from "../src/server/handler.ts";
+import { handleExplain } from "../src/server/handler.js";
 
 export const config = { maxDuration: 30 };
 

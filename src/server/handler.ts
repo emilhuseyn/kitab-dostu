@@ -1,5 +1,5 @@
-import { explain, ExplainError, MAX_IMAGE_BYTES, type ExplainRequest } from "./explain.ts";
-import { RateLimiter } from "./limit.ts";
+import { explain, ExplainError, MAX_IMAGE_BYTES, type ExplainRequest } from "./explain.js";
+import { RateLimiter } from "./limit.js";
 
 const limiter = new RateLimiter();
 const MAX_BODY = Math.ceil(MAX_IMAGE_BYTES * 1.4) + 8192;
@@ -28,7 +28,7 @@ export async function handleExplain(
   try {
     return { status: 200, body: await explain(req, env.GEMINI_API_KEY, env.GEMINI_MODEL || undefined) };
   } catch (e) {
-    if (e instanceof ExplainError) return { status: e.status, body: { error: e.userMessage } };
+    if (e instanceof ExplainError) return { status: e.status, body: { error: e.userMessage, ...(e.code ? { code: e.code } : {}) } };
     return { status: 500, body: { error: "Gözlənilməz xəta. Yenə yoxla." } };
   }
 }

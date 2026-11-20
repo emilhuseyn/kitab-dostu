@@ -1,6 +1,9 @@
-import { ground, type Explanation, type Grade, type GroundingReport } from "../grounding.ts";
+import { ground, type Explanation, type Grade, type GroundingReport } from "../grounding.js";
 
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+export const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const BUDGET_MS = 24_000; // the Vercel function allows 30 s
+const ATTEMPT_MS = 12_000;
 export const MAX_TEXT_CHARS = 4000;
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
@@ -19,6 +22,7 @@ export interface ExplainResponse {
 export class ExplainError extends Error {
   status: number;
   userMessage: string;
+  code?: string; // upstream status for diagnosis, e.g. "403 PERMISSION_DENIED"; never the request or the key
   constructor(status: number, userMessage: string) {
     super(userMessage);
     this.status = status;
@@ -107,23 +111,46 @@ export async function explain(
     ].map((category) => ({ category, threshold: "BLOCK_LOW_AND_ABOVE" })),
   };
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25_000);
-  let res: Response;
-  try {
-    res = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(body),
-      signal: ctrl.signal,
-    });
-  } catch {
-    throw new ExplainError(504, "Köməkçi gec cavab verdi. Bir az sonra yenə yoxla.");
-  } finally {
-    clearTimeout(timer);
+  // Free-tier flash models return 503 under load (seen 20 Nov), so a busy or slow model hands over to the next one,
+  // all inside the function's time budget.
+  const models = [model, ...FALLBACK_MODELS.filter((m) => m !== model)];
+  const started = Date.now();
+  let res: Response | null = null;
+  let used = model;
+  let last = "";
+  let quota = false;
+  for (const m of models) {
+    const left = BUDGET_MS - (Date.now() - started);
+    if (left < 4_000) break;
+    try {
+      const r = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(Math.min(left, ATTEMPT_MS)),
+      });
+      if (r.ok) {
+        res = r;
+        used = m;
+        break;
+      }
+      // Status and Google's error text only; the request (child's page) and the key are never logged.
+      const err = (await r.json().catch(() => ({}))) as { error?: { status?: string; message?: string } };
+      last = `${r.status} ${err.error?.status ?? ""}`.trim();
+      console.error("gemini error", m, last, (err.error?.message ?? "").slice(0, 200));
+      if (r.status === 429) quota = true;
+      if (![429, 500, 503].includes(r.status)) break; // a bad request or key will fail on every model
+    } catch {
+      last = "timeout";
+    }
   }
-  if (res.status === 429) throw new ExplainError(429, "Bu gün çox sorğu olub. Bir az sonra yenə yoxla.");
-  if (!res.ok) throw new ExplainError(502, "Köməkçi indi cavab vermir. Bir az sonra yenə yoxla.");
+  if (!res) {
+    if (quota) throw new ExplainError(429, "Bu gün çox sorğu olub. Bir az sonra yenə yoxla.");
+    if (last === "timeout") throw new ExplainError(504, "Köməkçi gec cavab verdi. Bir az sonra yenə yoxla.");
+    const e = new ExplainError(502, "Köməkçi indi cavab vermir. Bir az sonra yenə yoxla.");
+    e.code = last;
+    throw e;
+  }
 
   const data = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
@@ -145,8 +172,10 @@ export async function explain(
   const pageText = text || (parsed.text ?? "");
   const { result, report } = ground({ ...parsed, text: pageText });
   if (!result.text) throw new ExplainError(422, "Mətn tapılmadı.");
-  result.glossary = await review(result, req.grade, apiKey, model, fetchImpl, report);
-  return { result, report, model };
+  const reviewMs = BUDGET_MS - (Date.now() - started);
+  if (reviewMs >= 3_000) result.glossary = await review(result, req.grade, apiKey, used, fetchImpl, report, Math.min(reviewMs, 10_000));
+  else report.reviewSkipped = true;
+  return { result, report, model: used };
 }
 
 const REVIEW_SCHEMA = {
@@ -178,6 +207,7 @@ export async function review(
   model: string,
   fetchImpl: typeof fetch,
   report: GroundingReport,
+  timeoutMs = 10_000,
 ): Promise<Explanation["glossary"]> {
   if (result.glossary.length === 0) return result.glossary;
   const prompt = [
@@ -195,7 +225,7 @@ export async function review(
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: "application/json", responseSchema: REVIEW_SCHEMA, temperature: 0 },
       }),
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return result.glossary;
     const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };

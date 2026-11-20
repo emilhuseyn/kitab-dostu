@@ -199,12 +199,19 @@ function privacyNote(): HTMLElement {
   );
 }
 
+let loadingTimer = 0;
 function loading(): HTMLElement {
-  return h("main", { class: "loading", "aria-live": "polite" },
-    h("div", { class: "book" }, "📖"),
-    h("p", {}, "Kitab Dostu səhifəni oxuyur..."),
-    h("p", { class: "muted" }, "Sözlər və suallar səhifə ilə yoxlanılır."),
-  );
+  const started = Date.now();
+  const step = h("p", {}, "Kitab Dostu səhifəni oxuyur...");
+  const clock = h("p", { class: "muted" }, "0 san · adətən 10-15 saniyə");
+  window.clearInterval(loadingTimer);
+  loadingTimer = window.setInterval(() => {
+    if (view.name !== "loading") return window.clearInterval(loadingTimer);
+    const s = Math.round((Date.now() - started) / 1000);
+    clock.textContent = `${s} san · adətən 10-15 saniyə`;
+    step.textContent = s < 5 ? "Kitab Dostu səhifəni oxuyur..." : s < 10 ? "Çətin sözləri seçir və sualları hazırlayır..." : "Hər sözü və sualı səhifə ilə yoxlayır...";
+  }, 500);
+  return h("main", { class: "loading", "aria-live": "polite" }, h("div", { class: "book" }, "📖"), step, clock);
 }
 
 function pageText(data: Explanation, evidence?: string): HTMLElement {
@@ -303,6 +310,7 @@ function result(v: Extract<View, { name: "result" }>): HTMLElement {
     h("p", { class: "check" },
       `✔ Yoxlama: hər söz və hər sualın cavabı səhifədəki mətndə tapıldı.`,
       dropped ? ` Səhifədə tapılmayan ${dropped} hissə göstərilmədi.` : "",
+      report.reviewSkipped ? " Söz kartlarının ikinci yoxlaması vaxt çatmadığı üçün edilmədi." : "",
       ` Model: ${model}.`,
     ),
     privacyNote(),
