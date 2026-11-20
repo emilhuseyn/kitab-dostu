@@ -371,4 +371,11 @@ function render(): void {
 
 // Voices load late in some browsers; redraw so the speaker buttons know, but never while the child is typing.
 if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => { if (view.name !== "home") render(); };
+
+// ?sample=su-dovrani opens a sample page directly (links for judges and the README).
+const deep = SAMPLES.find((s) => s.id === new URLSearchParams(location.search).get("sample"));
+if (deep) {
+  grade = deep.grade;
+  view = { name: "result", data: (precomputed as Record<string, Result>)[deep.id], title: deep.title };
+}
 render();
